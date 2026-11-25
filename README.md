@@ -9,6 +9,10 @@ A plain, fast esports match tracker for **League of Legends, CS2 and Valorant**.
 
 ## Run it
 
+On Windows, double-click **`start.bat`**. It installs everything on the first run, builds the site and opens http://localhost:3001.
+
+Manually:
+
 ```bash
 npm install
 cp .env.example .env   # optional, add keys here
