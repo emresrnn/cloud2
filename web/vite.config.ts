@@ -1,15 +1,22 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
-const target = process.env.API_URL ?? 'http://localhost:3001';
+export default defineConfig(({ mode }) => {
+  // Read ports from the root .env, the same file the server uses.
+  const env = { ...loadEnv(mode, '..', ''), ...process.env };
+  const apiPort = env.PORT || '3001';
+  // 127.0.0.1, not localhost: on Windows "localhost" resolves to IPv6 (::1) first.
+  const target = env.API_URL || `http://127.0.0.1:${apiPort}`;
 
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    port: 5173,
-    proxy: {
-      '/api': target,
-      '/socket.io': { target, ws: true },
+  return {
+    plugins: [react()],
+    server: {
+      port: Number(env.WEB_PORT || 5173),
+      strictPort: true,
+      proxy: {
+        '/api': target,
+        '/socket.io': { target, ws: true },
+      },
     },
-  },
+  };
 });

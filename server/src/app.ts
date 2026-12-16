@@ -26,7 +26,7 @@ declare module 'fastify' {
 }
 
 export async function buildApp({ db, providers, secureCookies = false, serveStatic = true }: AppDeps) {
-  const app = Fastify({ logger: process.env.NODE_ENV === 'test' ? false : { level: 'info' }, disableRequestLogging: true });
+  const app = Fastify({ logger: process.env.NODE_ENV === 'test' ? false : { level: 'warn' } });
   const auth = new AuthService(db);
   const chat = new ChatService(db);
 
@@ -161,6 +161,19 @@ export async function buildApp({ db, providers, secureCookies = false, serveStat
       if (req.url.startsWith('/api/')) return reply.code(404).send({ error: 'Not found' });
       return reply.sendFile('index.html');
     });
+  } else if (serveStatic) {
+    // No build yet: explain instead of a bare 404.
+    const webPort = process.env.WEB_PORT ?? '5173';
+    app.get('/', (_req, reply) =>
+      reply
+        .type('text/html')
+        .send(
+          `<!doctype html><meta charset="utf-8"><title>Scoreline</title><body style="font:15px system-ui;padding:40px;max-width:560px">` +
+            `<h1 style="font-size:20px">The web app is not built</h1>` +
+            `<p>In dev mode (<code>npm run dev</code>) open <a href="http://localhost:${webPort}">http://localhost:${webPort}</a>.</p>` +
+            `<p>To serve it from this port, run <code>start.bat</code> or <code>npm run build</code> first.</p>`,
+        ),
+    );
   }
 
   // ---------- sockets ----------

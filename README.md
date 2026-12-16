@@ -23,6 +23,12 @@ Production: `npm run build && npm start`. The server serves the built web app at
 
 Tests: `npm test` (unit and API tests) and `node scripts/smoke.cjs http://localhost:3001` (a browser test against a running server; it needs Playwright).
 
+## Troubleshooting
+
+- **Which address do I open?** With `start.bat` or `npm start`, open http://localhost:3001. With `npm run dev`, open http://localhost:5173 (port 3001 is only the API then). The server prints the right address when it starts.
+- **Ports:** set `PORT` (server) and `WEB_PORT` (dev web server) in `.env`. If a port is taken, the server says so and exits.
+- **All data says "Simulator":** that's expected without API keys. Add keys to `.env` for real matches.
+
 ## Data sources
 
 | Game | Source | What you get | Cost |

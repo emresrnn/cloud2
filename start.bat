@@ -36,6 +36,10 @@ if not exist ".env" (
   echo Created .env. Add API keys there for real data, otherwise the simulator runs.
 )
 
+rem Port from .env (PORT=...), 3001 if not set.
+set PORT=3001
+for /f "tokens=1,* delims==" %%a in ('findstr /b /c:"PORT=" ".env"') do if not "%%b"=="" set PORT=%%b
+
 rem ---- 4. Build the web app ----
 echo Building the web app...
 call npm run build
@@ -47,10 +51,10 @@ if errorlevel 1 (
 
 rem ---- 5. Start ----
 echo.
-echo Scoreline is starting at http://localhost:3001
+echo Scoreline is starting at http://localhost:%PORT%
 echo Close this window to stop it.
 echo.
 rem Open the browser a few seconds later, once the server is listening.
-start "" /b powershell -NoProfile -Command "Start-Sleep -Seconds 4; Start-Process 'http://localhost:3001'"
+start "" /b powershell -NoProfile -Command "Start-Sleep -Seconds 4; Start-Process 'http://localhost:%PORT%'"
 call npm start
 pause
